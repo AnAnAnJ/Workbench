@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>工作台</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3f9;
+        --panel: #ffffff;
+        --panel-soft: #f7fafd;
+        --text: #07111f;
+        --muted: #6f7b8d;
+        --line: #e1e8f1;
+        --line-strong: #cbd7e5;
+        --primary: #10b981;
+        --primary-soft: #ddfbea;
+        --danger: #b42318;
+        --amber: #9a6700;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+        --radius: 22px;
+        --shadow: 0 18px 45px rgba(21, 35, 57, 0.08);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      input,
+      a {
+        font: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .app {
+        width: 90%;
+        max-width: none;
+        margin: 0 auto;
+        padding: 52px 0 64px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+
+      .title-block {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .mark {
+        display: inline-grid;
+        width: 58px;
+        height: 58px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 15px;
+        background: #020617;
+        box-shadow: 0 16px 28px rgba(2, 6, 23, 0.16);
+        color: #7dd3fc;
+        font-size: 23px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.08;
+        letter-spacing: 0;
+      }
+
+      .filter-row {
+        display: grid;
+        grid-template-columns: minmax(240px, 1fr);
+        gap: 14px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .search-wrap {
+        display: grid;
+        gap: 10px;
+      }
+
+      .search {
+        position: relative;
+        display: grid;
+        align-items: center;
+      }
+
+      .search svg {
+        position: absolute;
+        left: 14px;
+        width: 18px;
+        height: 18px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .search input {
+        width: 100%;
+        height: 48px;
+        border: 1px solid var(--line-strong);
+        border-radius: 13px;
+        background: var(--panel);
+        color: var(--text);
+        outline: none;
+        padding: 0 44px;
+      }
+
+      .search input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+      }
+
+      .clear-btn {
+        position: absolute;
+        right: 8px;
+        display: none;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .clear-btn:hover {
+        background: var(--panel-soft);
+        color: var(--text);
+      }
+
+      .clear-btn.visible {
+        display: grid;
+        place-items: center;
+      }
+
+      .category-tabs {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tab {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--muted);
+        cursor: pointer;
+        padding: 5px 8px 5px 6px;
+      }
+
+      .tab:hover {
+        border-color: var(--line-strong);
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      .tab.active {
+        border-color: #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
+      }
+
+      .tab-icon {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--primary);
+      }
+
+      .tab strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: inherit;
+        font-size: 13px;
+      }
+
+      .count {
+        display: inline-grid;
+        min-width: 23px;
+        height: 22px;
+        place-items: center;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .content {
+        display: grid;
+        gap: 22px;
+      }
+
+      .group {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        padding: 24px 24px 26px;
+      }
+
+      .group.hidden {
+        display: none;
+      }
+
+      .group-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .group-title {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .group-dot {
+        display: none;
+      }
+
+      .group h2 {
+        overflow: visible;
+        margin: 0;
+        white-space: normal;
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .group-desc {
+        min-width: 0;
+        overflow: visible;
+        color: var(--muted);
+        font-size: 14px;
+        white-space: normal;
+      }
+
+      .link-main .group-desc {
+        display: block;
+        max-width: 100%;
+        font-size: 12px;
+      }
+
+      .group-meta {
+        position: absolute;
+        top: 30px;
+        right: 32px;
+        color: var(--muted);
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .link-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 260px);
+        gap: 26px 34px;
+        justify-content: start;
+      }
+
+      .link-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 16px;
+        min-height: 56px;
+        width: 260px;
+        align-items: center;
+        border-radius: 14px;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .link-card.hidden {
+        display: none;
+      }
+
+      .link-card:hover .link-name {
+        color: var(--blue);
+      }
+
+      .shortcut-badge {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #14b8a6, #2563eb);
+        box-shadow: 0 14px 24px rgba(37, 99, 235, 0.18);
+        color: #ffffff;
+        overflow: hidden;
+        padding: 4px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1.08;
+        word-break: break-word;
+      }
+
+      .link-card:nth-child(5n + 2) .shortcut-badge {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        box-shadow: 0 14px 24px rgba(99, 102, 241, 0.18);
+      }
+
+      .link-card:nth-child(5n + 3) .shortcut-badge {
+        background: linear-gradient(135deg, #10b981, #14b8a6);
+        box-shadow: 0 14px 24px rgba(16, 185, 129, 0.18);
+      }
+
+      .link-card:nth-child(5n + 4) .shortcut-badge {
+        background: linear-gradient(135deg, #f97316, #f59e0b);
+        box-shadow: 0 14px 24px rgba(249, 115, 22, 0.18);
+      }
+
+      .link-card:nth-child(5n + 5) .shortcut-badge {
+        background: linear-gradient(135deg, #ec4899, #ef4444);
+        box-shadow: 0 14px 24px rgba(236, 72, 153, 0.18);
+      }
+
+      .link-main {
+        min-width: 0;
+        display: grid;
+        gap: 6px;
+      }
+
+      .link-title-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .link-name {
+        overflow: visible;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 900;
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .env {
+        display: inline-flex;
+        height: 21px;
+        align-items: center;
+        border-radius: 999px;
+        background: #f1f5f9;
+        padding: 0 7px;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .env-prod {
+        background: #fee2e2;
+        color: var(--danger);
+      }
+
+      .env-test {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+
+      .env-doc {
+        background: #ede9fe;
+        color: var(--violet);
+      }
+
+      .env-tool {
+        background: #fef3c7;
+        color: var(--amber);
+      }
+
+      .clear-btn svg,
+      .tab svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .empty {
+        display: none;
+        min-height: 220px;
+        place-items: center;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .empty.visible {
+        display: grid;
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          width: 92%;
+          padding-top: 24px;
+        }
+
+        .topbar {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .filter-row {
+          grid-template-columns: 1fr;
+        }
+
+        .link-grid {
+          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+
+        .link-card {
+          width: auto;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .app {
+          width: calc(100% - 20px);
+        }
+
+        .title-block {
+          align-items: start;
+        }
+
+        .mark {
+          width: 50px;
+          height: 50px;
+          font-size: 20px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .link-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .link-card {
+          grid-template-columns: 44px minmax(0, 1fr);
+          width: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <section class="title-block" aria-labelledby="page-title">
+          <span class="mark">QH</span>
+          <div class="brand-copy">
+            <h1 id="page-title">工作台</h1>
+          </div>
+        </section>
+      </header>
+
+      <section class="filter-row" aria-label="工作台筛选">
+        <section class="search-wrap" aria-label="地址搜索">
+          <div class="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="搜索名称、分类或地址" autocomplete="off" />
+            <button class="clear-btn" id="clearSearch" type="button" aria-label="清空搜索" title="清空搜索">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </section>
+        <nav class="category-tabs" id="categoryTabs" aria-label="一级分类"></nav>
+      </section>
+
+      <section class="content" id="content" aria-live="polite"></section>
+
+      <section class="empty" id="emptyState">
+        <p>没有匹配的地址</p>
+      </section>
+    </main>
+    <script>
+      const links = [
+        {
+          primary: "vidate",
+          secondary: "admin后台",
+          name: "vidate-prod",
+          url: "https://admin.vidatee.com/streamer/list",
+        },
+        {
+          primary: "vidate",
+          secondary: "admin后台",
+          name: "vidate-test",
+          url: "https://test-admin.vidatee.com/login",
+        },
+        {
+          primary: "vidate",
+          secondary: "bug汇总",
+          name: "vidate-bug",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/XKrewxKMcilgBbkfVgEcRXW0njb?fromScene=spaceOverview&table=tblSia8JIADaETeJ&view=vewUHHFITx",
+        },
+        {
+          primary: "vidate",
+          secondary: "埋点",
+          name: "vidate-数数",
+          url: "https://ta.thinkingdata.cn/#/tga/event/-1?currentProjectId=1953",
+        },
+        {
+          primary: "vidate",
+          secondary: "埋点",
+          name: "vidate-埋点-主播端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/NLcAwmSl9ijRImkCVTDcFknbngc",
+        },
+        {
+          primary: "vidate",
+          secondary: "埋点",
+          name: "vidate-埋点-用户端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/ItRiwnmjYi0urrk1vq8cObxOnff?sheet=2dmKco",
+        },
+        {
+          primary: "vidate",
+          secondary: "需求",
+          name: "vidate-用户需求",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/HJlcwOfTkiYheeknP2xcA1Alnme?fromScene=spaceOverview",
+        },
+        {
+          primary: "vidate",
+          secondary: "需求",
+          name: "vidate-主播需求",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/DQyfwNLHHiiNzvkILFqcL2W0ngd?fromScene=spaceOverview",
+        },
+        {
+          primary: "vidate",
+          secondary: "多语言",
+          name: "vidate-多语言-主播端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/LueMwzrBFiqW3UkEG4zcZnuFnzg?sheet=RQzvyn",
+        },
+        {
+          primary: "vidate",
+          secondary: "多语言",
+          name: "vidate-多语言-用户端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/LueMwzrBFiqW3UkEG4zcZnuFnzg?sheet=ca6f85",
+        },
+        {
+          primary: "vidate",
+          secondary: "测试用例",
+          name: "vidate-测试用例",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/RpUCwvSDgipsmIkoDXgcFajJn3f?fromScene=spaceOverview",
+        },
+        {
+          primary: "vidate",
+          secondary: "测试数据制造",
+          name: "vidate-测试数据制造",
+          url: "http://localhost:3000/?cache=latest#walletOperation",
+        },
+        {
+          primary: "vidate",
+          secondary: "抓包",
+          name: "vidate-test",
+          url: "http://12.0.11.253:30968/#/flows",
+        },
+        {
+          primary: "vidate",
+          secondary: "抓包",
+          name: "vidate-prod",
+          url: "http://12.0.11.253:32355/#/flows",
+        },
+        {
+          primary: "vidate",
+          secondary: "UI地址",
+          name: "vidate-figma",
+          url: "https://www.figma.com/design/1I4qJT8cuUZ6iMTDseubNg/%E8%A7%86%E9%A2%91%E7%A4%BE%E4%BA%A4?node-id=291-1980&p=f&t=dhBQo1uAZAJAGYj4-0",
+        },
+        {
+          primary: "joymeet",
+          secondary: "admin后台",
+          name: "admin-prod",
+          url: "https://admin.joyhappier.com/apply/version",
+        },
+        {
+          primary: "joymeet",
+          secondary: "admin后台",
+          name: "admin-test",
+          url: "https://test-admin.joyhappier.com/login",
+        },
+        {
+          primary: "sentry",
+          secondary: "监控",
+          name: "sentry-prod",
+          url: "https://sentry.kxmeet.com/organizations/sentry/insights/backend/?project=22&sortField=p95%28span.duration%29&sortKind=desc&statsPeriod=24h",
+        },
+        {
+          primary: "蓝猫",
+          secondary: "登录",
+          name: "蓝猫",
+          url: "https://ask.kxmeet.com/login",
+        },
+      ];
+
+      const state = {
+        activePrimary: "all",
+        query: "",
+      };
+
+      const iconMap = {
+        all: `<svg aria-hidden="true" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>`,
+        vidate: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v12H4z"></path><path d="m10 9 5 3-5 3z"></path><path d="M8 20h8"></path><path d="M12 16v4"></path></svg>`,
+        joymeet: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8h10"></path><path d="M7 12h6"></path><path d="M21 12c0 4.4-4 8-9 8a10 10 0 0 1-4.9-1.2L3 20l1.3-3.6A7.6 7.6 0 0 1 3 12c0-4.4 4-8 9-8s9 3.6 9 8Z"></path></svg>`,
+        sentry: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 3 21h18L12 3Z"></path><path d="M12 8 8 17"></path><path d="M12 8 16 17"></path><path d="M10 17h4"></path></svg>`,
+        蓝猫: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v3a7 7 0 0 0 14 0v-3a7 7 0 0 0-7-7Z"></path><path d="M9 3 7 6"></path><path d="m15 3 2 3"></path><path d="M9 12h.01"></path><path d="M15 12h.01"></path><path d="M10 16h4"></path></svg>`,
+      };
+
+      const tabLabels = {
+        all: "全部",
+        vidate: "Vidate",
+        joymeet: "Joymeet",
+        sentry: "Sentry",
+        蓝猫: "蓝猫",
+      };
+
+      const categoryTabs = document.querySelector("#categoryTabs");
+      const content = document.querySelector("#content");
+      const searchInput = document.querySelector("#searchInput");
+      const clearSearch = document.querySelector("#clearSearch");
+      const emptyState = document.querySelector("#emptyState");
+
+      function getHost(url) {
+        try {
+          return new URL(url).host;
+        } catch {
+          return url;
+        }
+      }
+
+      function getEnvironment(item) {
+        const value = `${item.name} ${item.url}`.toLowerCase();
+
+        if (value.includes("prod")) return { label: "prod", className: "env-prod" };
+        if (value.includes("test")) return { label: "test", className: "env-test" };
+        if (value.includes("feishu") || value.includes("figma")) return { label: "doc", className: "env-doc" };
+        return { label: "tool", className: "env-tool" };
+      }
+
+      function formatLeadingBrand(value) {
+        return value.replace(/^(vidate|joymeet|sentry)/i, (match) => match.charAt(0).toUpperCase() + match.slice(1));
+      }
+
+      function getDisplayName(item) {
+        return item.name.replace(/^(vidate|joymeet|sentry)-/i, "");
+      }
+
+      function getBadgeText(name) {
+        const suffix = name.includes("-") ? name.slice(name.indexOf("-") + 1) : name;
+        const lastPart = (suffix || name).split("-").pop().replace(/端$/, "");
+
+        if (/^[a-z0-9]{1,5}$/i.test(lastPart)) return lastPart;
+        if (lastPart.length <= 3) return lastPart;
+        return lastPart.slice(0, 2);
+      }
+
+      function normalize(value) {
+        return value.trim().toLowerCase();
+      }
+
+      function matches(item) {
+        const query = normalize(state.query);
+        const inPrimary = state.activePrimary === "all" || item.primary === state.activePrimary;
+
+        if (!inPrimary) return false;
+        if (!query) return true;
+
+        return [item.primary, item.secondary, item.name, getHost(item.url), item.url].some((value) =>
+          normalize(value).includes(query),
+        );
+      }
+
+      function groupBy(items, key) {
+        return items.reduce((groups, item) => {
+          const groupKey = item[key];
+          groups[groupKey] = groups[groupKey] || [];
+          groups[groupKey].push(item);
+          return groups;
+        }, {});
+      }
+
+      function renderTabs() {
+        const counts = links.reduce(
+          (result, item) => {
+            result.all += 1;
+            result[item.primary] = (result[item.primary] || 0) + 1;
+            return result;
+          },
+          { all: 0 },
+        );
+
+        const primaryKeys = ["all", ...["vidate", "joymeet", "sentry", "蓝猫"].filter((key) => counts[key])];
+        categoryTabs.innerHTML = primaryKeys
+          .map(
+            (key) => `
+              <button class="tab ${state.activePrimary === key ? "active" : ""}" type="button" data-primary="${key}">
+                <span class="tab-icon">${iconMap[key] || iconMap.all}</span>
+                <strong>${tabLabels[key] || key}</strong>
+                <span class="count">${counts[key]}</span>
+              </button>
+            `,
+          )
+          .join("");
+      }
+
+      function renderLink(item) {
+        const env = getEnvironment(item);
+        const host = getHost(item.url);
+        const displayName = getDisplayName(item);
+        const badgeText = getBadgeText(item.name);
+
+        return `
+          <a class="link-card" href="${item.url}" target="_blank" rel="noopener noreferrer" data-search="${[item.primary, item.secondary, item.name, host, item.url].join(" ")}" aria-label="打开 ${item.name}">
+            <span class="shortcut-badge" title="${displayName}">${badgeText}</span>
+            <div class="link-main">
+              <div class="link-title-row">
+                <span class="link-name" title="${displayName}">${displayName}</span>
+                <span class="env ${env.className}">${env.label}</span>
+              </div>
+              <span class="group-desc" title="${formatLeadingBrand(item.secondary)}">${formatLeadingBrand(item.secondary)}</span>
+            </div>
+          </a>
+        `;
+      }
+
+      function renderContent() {
+        const visibleLinks = links.filter(matches);
+        const primaryGroups = groupBy(visibleLinks, "primary");
+        const primaryOrder = ["vidate", "joymeet", "sentry", "蓝猫"].filter((key) => primaryGroups[key]);
+
+        content.innerHTML = primaryOrder
+          .map((primary) => {
+            const items = primaryGroups[primary];
+            const title = `${tabLabels[primary] || formatLeadingBrand(primary)} 模块`;
+
+            return `
+              <section class="group" data-primary="${primary}">
+                <header class="group-head">
+                  <div class="group-title">
+                    <span class="group-dot"></span>
+                    <h2>${title}</h2>
+                  </div>
+                  <span class="group-meta">${items.length}</span>
+                </header>
+                <div class="link-grid">
+                  ${items.map(renderLink).join("")}
+                </div>
+              </section>
+            `;
+          })
+          .join("");
+
+        emptyState.classList.toggle("visible", visibleLinks.length === 0);
+      }
+
+      function render() {
+        clearSearch.classList.toggle("visible", Boolean(state.query));
+        renderTabs();
+        renderContent();
+      }
+
+      categoryTabs.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-primary]");
+        if (!tab) return;
+        state.activePrimary = tab.dataset.primary;
+        render();
+      });
+
+      searchInput.addEventListener("input", (event) => {
+        state.query = event.target.value;
+        render();
+      });
+
+      clearSearch.addEventListener("click", () => {
+        state.query = "";
+        searchInput.value = "";
+        searchInput.focus();
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
