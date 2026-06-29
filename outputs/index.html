@@ -610,7 +610,13 @@
           primary: "vidate",
           secondary: "测试数据制造",
           name: "vidate-测试数据制造",
-          url: "http://localhost:3000/?cache=latest#walletOperation",
+          url: "http://sj-app-down.jm.ijunj.com/#memberSubscription",
+        },
+        {
+          primary: "vidate",
+          secondary: "日志",
+          name: "vidate-elk日志",
+          url: "http://elk.internal.kxmeet.com/login?next=%2Fapp%2Fdiscover#/view/7eccd5c0-20ec-11f1-8a35-05f7b7ff264e?_g=h@7b1ac94&_a=h@e30dc44",
         },
         {
           primary: "vidate",
@@ -691,8 +697,13 @@
         }
       }
 
+      function resolveUrl(url) {
+        return url.replace("{host}", window.location.hostname);
+      }
+
       function getEnvironment(item) {
-        const value = `${item.name} ${item.url}`.toLowerCase();
+        const itemUrl = resolveUrl(item.url);
+        const value = `${item.name} ${itemUrl}`.toLowerCase();
 
         if (value.includes("prod")) return { label: "prod", className: "env-prod" };
         if (value.includes("test")) return { label: "test", className: "env-test" };
@@ -728,7 +739,7 @@
         if (!inPrimary) return false;
         if (!query) return true;
 
-        return [item.primary, item.secondary, item.name, getHost(item.url), item.url].some((value) =>
+        return [item.primary, item.secondary, item.name, getHost(resolveUrl(item.url)), resolveUrl(item.url)].some((value) =>
           normalize(value).includes(query),
         );
       }
@@ -768,12 +779,13 @@
 
       function renderLink(item) {
         const env = getEnvironment(item);
-        const host = getHost(item.url);
+        const itemUrl = resolveUrl(item.url);
+        const host = getHost(itemUrl);
         const displayName = getDisplayName(item);
         const badgeText = getBadgeText(item.name);
 
         return `
-          <a class="link-card" href="${item.url}" target="_blank" rel="noopener noreferrer" data-search="${[item.primary, item.secondary, item.name, host, item.url].join(" ")}" aria-label="打开 ${item.name}">
+          <a class="link-card" href="${itemUrl}" target="_blank" rel="noopener noreferrer" data-search="${[item.primary, item.secondary, item.name, host, itemUrl].join(" ")}" aria-label="打开 ${item.name}">
             <span class="shortcut-badge" title="${displayName}">${badgeText}</span>
             <div class="link-main">
               <div class="link-title-row">
