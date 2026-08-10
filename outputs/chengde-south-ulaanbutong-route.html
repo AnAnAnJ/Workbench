@@ -1,0 +1,1247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>承德南站到乌兰布统两天自驾路线</title>
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIINfQ7OeQnUZXgQzE0oXg5LkzHzt7cJ8Xk="
+    crossorigin=""
+  />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #182033;
+      --muted: #667085;
+      --line: #d9e0ea;
+      --accent: #1f7a8c;
+      --accent-strong: #145260;
+      --orange: #d8752d;
+      --green: #3e8f5b;
+      --shadow: 0 18px 45px rgba(21, 32, 54, 0.12);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .page {
+      min-height: 100vh;
+      padding: 28px;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(31, 122, 140, 0.12), transparent 28%),
+        linear-gradient(180deg, #eef5f6 0%, var(--bg) 42%, #f8f7f3 100%);
+    }
+
+    .shell {
+      display: grid;
+      max-width: 1240px;
+      margin: 0 auto;
+      gap: 18px;
+    }
+
+    .hero,
+    .panel {
+      border: 1px solid rgba(217, 224, 234, 0.9);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      padding: 22px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.12;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin-bottom: 14px;
+      font-size: 20px;
+      font-weight: 500;
+    }
+
+    h3 {
+      margin-bottom: 6px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin-top: 10px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .public-link {
+      display: inline-flex;
+      align-items: center;
+      margin-top: 14px;
+      padding: 9px 12px;
+      border: 1px solid rgba(31, 122, 140, 0.28);
+      border-radius: 8px;
+      background: rgba(31, 122, 140, 0.08);
+      color: var(--accent-strong);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .public-link:hover {
+      border-color: rgba(31, 122, 140, 0.5);
+      background: rgba(31, 122, 140, 0.13);
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 10px;
+      min-width: 390px;
+    }
+
+    .metric {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--accent-strong);
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(420px, 0.9fr);
+      gap: 18px;
+    }
+
+    .panel {
+      min-width: 0;
+      padding: 18px;
+    }
+
+    .map-panel {
+      overflow: hidden;
+      padding: 0;
+    }
+
+    #map {
+      width: 100%;
+      height: 640px;
+      background: #dfe8e6;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+    }
+
+    tr {
+      --row-index-label: "";
+      --row-route-label: "";
+      --row-distance-label: "";
+      --row-time-label: "";
+      --row-scenery-label: "";
+    }
+
+    th,
+    td {
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    td:first-child,
+    th:first-child {
+      width: 70px;
+      text-align: center;
+    }
+
+    .distance-cell {
+      display: grid;
+      gap: 7px;
+      align-items: start;
+    }
+
+    .scenery-card {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr);
+      gap: 9px;
+      width: 210px;
+      padding: 8px;
+      border: 1px solid rgba(216, 117, 45, 0.24);
+      border-radius: 8px;
+      background: rgba(216, 117, 45, 0.06);
+    }
+
+    .scenery-card img {
+      width: 74px;
+      height: 64px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #e9eef4;
+    }
+
+    .scenery-info {
+      display: grid;
+      min-width: 0;
+      gap: 4px;
+      align-content: start;
+    }
+
+    .scenery-title {
+      overflow: hidden;
+      color: #7a3f16;
+      font-size: 13px;
+      font-weight: 500;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .scenery-copy {
+      color: #6f5a4b;
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .scenery-keyword {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.35;
+    }
+
+    .scenery-action,
+    .copy-keyword {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      margin-top: 2px;
+      padding: 4px 8px;
+      border: 1px solid rgba(216, 117, 45, 0.32);
+      border-radius: 999px;
+      background: rgba(216, 117, 45, 0.1);
+      color: #a34f18;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .copy-keyword {
+      border-color: rgba(31, 122, 140, 0.28);
+      background: rgba(31, 122, 140, 0.08);
+      color: var(--accent-strong);
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+    }
+
+    .scenery-action:hover,
+    .copy-keyword:hover {
+      border-color: rgba(216, 117, 45, 0.55);
+      background: rgba(216, 117, 45, 0.16);
+    }
+
+    .scene-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .scene {
+      min-height: 136px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .scene p {
+      color: var(--muted);
+      line-height: 1.58;
+      font-size: 14px;
+    }
+
+    .scene .where {
+      margin-top: 10px;
+      color: var(--accent-strong);
+      font-size: 13px;
+    }
+
+    .two-day {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .day {
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+
+    .day ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .note {
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: #fbfcfe;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      margin-right: 6px;
+      border-radius: 50%;
+      vertical-align: -1px;
+    }
+
+    .dot.route {
+      background: var(--accent);
+    }
+
+    .dot.drive {
+      background: var(--orange);
+    }
+
+    .dot.optional {
+      background: var(--green);
+    }
+
+    .leaflet-container {
+      overflow: hidden;
+    }
+
+    .leaflet-pane,
+    .leaflet-tile,
+    .leaflet-marker-icon,
+    .leaflet-marker-shadow,
+    .leaflet-tile-container,
+    .leaflet-pane > svg,
+    .leaflet-pane > canvas,
+    .leaflet-zoom-box,
+    .leaflet-image-layer,
+    .leaflet-layer {
+      position: absolute;
+      left: 0;
+      top: 0;
+    }
+
+    .leaflet-marker-icon,
+    .leaflet-marker-shadow {
+      display: block;
+    }
+
+    .leaflet-tile {
+      border: 0;
+      user-select: none;
+    }
+
+    .leaflet-overlay-pane svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      overflow: visible;
+    }
+
+    .route-marker {
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border: 2px solid #fff;
+      border-radius: 999px;
+      background: #1d9bf0;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(16, 38, 64, 0.28);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .route-label,
+    .optional-label,
+    .segment-label {
+      padding: 5px 7px;
+      border: 1px solid rgba(22, 42, 68, 0.18);
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 2px 8px rgba(16, 38, 64, 0.16);
+      color: #253349;
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+
+    .route-label strong {
+      display: block;
+      color: #145260;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .route-label span {
+      display: block;
+      color: #64748b;
+      font-size: 11px;
+    }
+
+    .optional-label {
+      border-color: rgba(62, 143, 91, 0.28);
+      color: #245b38;
+    }
+
+    .optional-label::before {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      margin-right: 5px;
+      border-radius: 999px;
+      background: var(--green);
+      vertical-align: 1px;
+    }
+
+    .segment-label {
+      border-color: rgba(216, 117, 45, 0.32);
+      background: rgba(255, 248, 242, 0.96);
+      color: #974f19;
+      font-weight: 500;
+    }
+
+    @media (max-width: 980px) {
+      .page {
+        padding: 16px;
+      }
+
+      .hero,
+      .grid,
+      .two-day {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        min-width: 0;
+      }
+
+      #map {
+        height: 520px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .page {
+        padding: 12px;
+      }
+
+      .summary,
+      .scene-grid {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .hero,
+      .panel {
+        border-radius: 8px;
+      }
+
+      .hero {
+        padding: 16px;
+      }
+
+      .public-link {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+
+      .metric {
+        padding: 12px;
+      }
+
+      #map {
+        height: 460px;
+        touch-action: pan-y;
+      }
+
+      .route-marker {
+        width: 24px;
+        height: 24px;
+        font-size: 12px;
+      }
+
+      .route-label,
+      .optional-label,
+      .segment-label {
+        padding: 4px 6px;
+        font-size: 10px;
+        line-height: 1.25;
+      }
+
+      .route-label strong {
+        font-size: 10px;
+      }
+
+      .route-label span {
+        font-size: 9px;
+      }
+
+      .optional-label {
+        display: none;
+      }
+
+      .segment-label {
+        max-width: 86px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .map-panel {
+        order: -1;
+      }
+
+      .legend {
+        font-size: 12px;
+      }
+
+      .table-wrap {
+        overflow: visible;
+      }
+
+      table,
+      tbody,
+      tr,
+      td {
+        display: block;
+        width: 100%;
+      }
+
+      table {
+        min-width: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fbfcfe;
+      }
+
+      td {
+        display: grid;
+        grid-template-columns: 42px minmax(0, 1fr);
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 0;
+        text-align: left;
+      }
+
+      td::before {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      td:nth-child(1)::before {
+        content: "序号";
+      }
+
+      td:nth-child(2)::before {
+        content: "路段";
+      }
+
+      td:nth-child(3)::before {
+        content: "距离";
+      }
+
+      td:nth-child(4)::before {
+        content: "时间";
+      }
+
+      td:nth-child(5)::before {
+        content: "看点";
+      }
+
+      td:first-child {
+        width: 100%;
+        text-align: left;
+      }
+
+      .distance-cell {
+        gap: 8px;
+      }
+
+      .scenery-card {
+        grid-template-columns: 96px minmax(0, 1fr);
+        width: 100%;
+        padding: 9px;
+      }
+
+      .scenery-card img {
+        width: 96px;
+        height: 84px;
+      }
+
+      .scenery-action {
+        min-height: 30px;
+      }
+
+      .two-day {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <h1>承德南站到乌兰布统两天自驾路线</h1>
+          <p class="subtitle">
+            按你截图中的顺序整理，起点修正为承德南站，并加入烟子窑/烟子窑湖。公里数和时间为规划估算，截图原路线从承德站出发约346公里、约6小时20分；承德南站出发通常需再预留约15到25分钟。
+          </p>
+          <a class="public-link" href="https://sj-app-down.jm.ijunj.com/chengde-south-ulaanbutong-route.html" target="_blank" rel="noopener">
+            公网访问：https://sj-app-down.jm.ijunj.com/chengde-south-ulaanbutong-route.html
+          </a>
+        </div>
+        <div class="summary">
+          <div class="metric">
+            <span>全程估算</span>
+            <strong>约360公里</strong>
+          </div>
+          <div class="metric">
+            <span>纯驾驶</span>
+            <strong>约6.8小时</strong>
+          </div>
+          <div class="metric">
+            <span>推荐节奏</span>
+            <strong>2天1晚</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel">
+          <h2>分段时间和公里数</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>路段</th>
+                  <th>距离</th>
+                  <th>时间</th>
+                  <th>沿途看点</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>承德南站 → 木兰围场</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约200公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=220&q=70" alt="木兰围场草原风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">木兰围场</span>
+                          <span class="scenery-copy">草原、林场、坝上过渡景观。</span>
+                          <span class="scenery-keyword">搜：木兰围场 风景</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E6%9C%A8%E5%85%B0%E5%9B%B4%E5%9C%BA%20%E9%A3%8E%E6%99%AF" data-keyword="木兰围场 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="木兰围场 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约2小时45分到3小时10分</td>
+                  <td>从城市山地进入坝上过渡带，围场县适合午餐、加油、买水。</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>木兰围场 → 国家一号风景大道</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约29公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=220&q=70" alt="国家一号风景大道公路风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">一号风景大道</span>
+                          <span class="scenery-copy">草原公路、缓坡、路边开阔视野。</span>
+                          <span class="scenery-keyword">搜：国家一号风景大道</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E5%9B%BD%E5%AE%B6%E4%B8%80%E5%8F%B7%E9%A3%8E%E6%99%AF%E5%A4%A7%E9%81%93%20%E9%A3%8E%E6%99%AF" data-keyword="国家一号风景大道 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="国家一号风景大道 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约35分钟</td>
+                  <td>林场和草原边缘景观开始出现，适合作为进入坝上的第一段拍照路。</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>国家一号风景大道 → 御道口草原森林风景区</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约21公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=220&q=70" alt="御道口草原森林风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">御道口</span>
+                          <span class="scenery-copy">草原、森林、湿地混合景观。</span>
+                          <span class="scenery-keyword">搜：御道口 草原森林</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E5%BE%A1%E9%81%93%E5%8F%A3%E8%8D%89%E5%8E%9F%E6%A3%AE%E6%9E%97%E9%A3%8E%E6%99%AF%E5%8C%BA%20%E9%A3%8E%E6%99%AF" data-keyword="御道口草原森林风景区 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="御道口草原森林风景区 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约20到25分钟</td>
+                  <td>草原、湿地、缓坡和林带交替，国家一号风景大道本身就是行车景观。</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>御道口 → 乌兰布统景区</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约48公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=220&q=70" alt="乌兰布统草原风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">乌兰布统</span>
+                          <span class="scenery-copy">起伏草坡、马群、草原日落。</span>
+                          <span class="scenery-keyword">搜：乌兰布统 草原</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E4%B9%8C%E5%85%B0%E5%B8%83%E7%BB%9F%E6%99%AF%E5%8C%BA%20%E8%8D%89%E5%8E%9F%20%E9%A3%8E%E6%99%AF" data-keyword="乌兰布统景区 草原 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="乌兰布统景区 草原 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约1小时10分</td>
+                  <td>从河北坝上进入内蒙古草原，视野变开阔，路边停车点注意避让车道。</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>乌兰布统景区 → 烟子窑/烟子窑湖</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约10公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=220&q=70" alt="烟子窑湖面草甸风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">烟子窑</span>
+                          <span class="scenery-copy">湖面、村落、安静草坡视角。</span>
+                          <span class="scenery-keyword">搜：乌兰布统 烟子窑</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E4%B9%8C%E5%85%B0%E5%B8%83%E7%BB%9F%20%E7%83%9F%E5%AD%90%E7%AA%91%20%E9%A3%8E%E6%99%AF" data-keyword="乌兰布统 烟子窑 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="乌兰布统 烟子窑 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约20到25分钟</td>
+                  <td>村落、草坡、湖泊和小路视角更安静，适合放在下午日落前后短停。</td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>烟子窑/烟子窑湖 → 乌兰布统影视基地</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约10到12公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=220&q=70" alt="乌兰布统影视基地草坡风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">影视基地</span>
+                          <span class="scenery-copy">栈道、草坡、逆光拍照点。</span>
+                          <span class="scenery-keyword">搜：乌兰布统影视基地</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E4%B9%8C%E5%85%B0%E5%B8%83%E7%BB%9F%E5%BD%B1%E8%A7%86%E5%9F%BA%E5%9C%B0%20%E9%A3%8E%E6%99%AF" data-keyword="乌兰布统影视基地 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="乌兰布统影视基地 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约25分钟</td>
+                  <td>继续进入乌兰布统核心草原区，影视基地适合草坡、栈道、逆光拍照。</td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td>影视基地 → 五彩山</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约12公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=220&q=70" alt="五彩山林带坡地风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">五彩山</span>
+                          <span class="scenery-copy">林带、坡地、秋季色彩层次。</span>
+                          <span class="scenery-keyword">搜：乌兰布统 五彩山</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E4%B9%8C%E5%85%B0%E5%B8%83%E7%BB%9F%E4%BA%94%E5%BD%A9%E5%B1%B1%20%E9%A3%8E%E6%99%AF" data-keyword="乌兰布统 五彩山 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="乌兰布统 五彩山 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约25分钟</td>
+                  <td>秋季层林颜色最好，夏季看草坡、白桦林和起伏地形。</td>
+                </tr>
+                <tr>
+                  <td>8</td>
+                  <td>五彩山 → 公主湖</td>
+                  <td>
+                    <span class="distance-cell">
+                      <span>约27公里</span>
+                      <article class="scenery-card">
+                        <img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=220&q=70" alt="公主湖湖泊草甸风景" loading="lazy" referrerpolicy="no-referrer" />
+                        <span class="scenery-info">
+                          <span class="scenery-title">公主湖</span>
+                          <span class="scenery-copy">湖面、白桦林、晨雾倒影。</span>
+                          <span class="scenery-keyword">搜：乌兰布统 公主湖</span>
+                          <a class="scenery-action" href="xhsdiscover://search/result?keyword=%E4%B9%8C%E5%85%B0%E5%B8%83%E7%BB%9F%E5%85%AC%E4%B8%BB%E6%B9%96%20%E9%A3%8E%E6%99%AF" data-keyword="乌兰布统 公主湖 风景">打开小红书App</a><button class="copy-keyword" type="button" data-keyword="乌兰布统 公主湖 风景">复制搜索词</button>
+                        </span>
+                      </article>
+                    </span>
+                  </td>
+                  <td>约40分钟</td>
+                  <td>湖泊、白桦林、草甸组合，清晨晨雾和傍晚倒影更适合拍照。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <aside class="map-panel panel">
+          <div id="map" aria-label="承德南站到乌兰布统路线地图"></div>
+          <div class="legend">
+            <span><i class="dot route"></i>规划路线点</span>
+            <span><i class="dot drive"></i>建议重点停留</span>
+            <span><i class="dot optional"></i>顺路可选点</span>
+            <span>点位为行程规划参考，精确导航以出发当天地图为准</span>
+          </div>
+        </aside>
+      </section>
+
+      <section class="panel">
+        <h2>路程上值得看的风景</h2>
+        <div class="scene-grid">
+          <article class="scene">
+            <h3>木兰围场</h3>
+            <p>清代皇家猎苑背景，适合作为承德到坝上的节奏转换点。这里更适合补给和短暂停留，不建议两天行程深玩。</p>
+            <p class="where">位置：承德市围场满族蒙古族自治县一带</p>
+          </article>
+          <article class="scene">
+            <h3>国家一号风景大道</h3>
+            <p>坝上景观公路，沿途能看到草原、森林、缓坡、湿地。建议随路况选择安全停车点，控制停留时间。</p>
+            <p class="where">位置：塞罕坝、御道口、丰宁坝上方向串联路段</p>
+          </article>
+          <article class="scene">
+            <h3>御道口草原森林风景区</h3>
+            <p>草原和森林混合度高，湖泊、湿地、林场道路都有看点。两天行程里建议短停，不要把景区内部点位铺太开。</p>
+            <p class="where">位置：围场坝上，乌兰布统南侧</p>
+          </article>
+          <article class="scene">
+            <h3>烟子窑/烟子窑湖</h3>
+            <p>比公主湖和影视基地更安静，适合补一个村落、湖面、草坡组合视角。两天行程里建议短停，不建议深入小路。</p>
+            <p class="where">位置：乌兰布统核心区东南侧，坐标为规划参考</p>
+          </article>
+          <article class="scene">
+            <h3>乌兰布统影视基地</h3>
+            <p>开阔草坡和木栈道视角好，适合日出、日落和逆光照片。距离住宿区相对近，适合第1天下午或第2天清晨。</p>
+            <p class="where">位置：乌兰布统核心游览区内</p>
+          </article>
+          <article class="scene">
+            <h3>五彩山</h3>
+            <p>秋天颜色最强，夏天主要看起伏草坡和林带线条。它比公主湖更适合登高远眺，天气通透时体验更好。</p>
+            <p class="where">位置：乌兰布统景区西南侧</p>
+          </article>
+          <article class="scene">
+            <h3>公主湖</h3>
+            <p>湖面、白桦林和草甸组合，清晨晨雾、傍晚倒影都不错。若第1天赶路较累，可把公主湖放到第2天清晨。</p>
+            <p class="where">位置：乌兰布统景区北侧</p>
+          </article>
+          <article class="scene">
+            <h3>七星湖湿地</h3>
+            <p>塞罕坝方向的经典湿地和木栈道景观，适合从承德上坝途中短停。若第1天已经很晚，就只作为备选。</p>
+            <p class="where">位置：塞罕坝机械林场方向，偏路过型看点</p>
+          </article>
+          <article class="scene">
+            <h3>滦河源头/界河</h3>
+            <p>河北和内蒙古交界附近，适合看河谷、草甸和进入乌兰布统前后的地貌变化。停留15到25分钟即可。</p>
+            <p class="where">位置：御道口到乌兰布统之间</p>
+          </article>
+          <article class="scene">
+            <h3>将军泡子</h3>
+            <p>湖泊、草原、马群元素更集中，日落氛围好。若第1天不去公主湖，可以优先把日落留给这里。</p>
+            <p class="where">位置：乌兰布统核心区内</p>
+          </article>
+          <article class="scene">
+            <h3>百草敖包、野鸭湖、象群山</h3>
+            <p>这些点更适合顺路补景，不建议全部深玩。百草敖包适合登高，野鸭湖和象群山适合补湖面、坡地和小众视角。</p>
+            <p class="where">位置：乌兰布统核心区周边</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>两天执行建议</h2>
+        <div class="two-day">
+          <article class="day">
+            <h3>第1天：承德南站到乌兰布统</h3>
+            <ol>
+              <li>承德南站取车后直接出发，围场县午餐、加油。</li>
+              <li>国家一号风景大道和御道口作为路过型景观，短暂停车拍照。</li>
+              <li>下午到乌兰布统后，烟子窑/烟子窑湖短停，再去影视基地或将军泡子看日落。</li>
+            </ol>
+          </article>
+          <article class="day">
+            <h3>第2天：核心景点后返程</h3>
+            <ol>
+              <li>清晨去公主湖或影视基地看晨雾。</li>
+              <li>上午走五彩山，视体力选择是否加百草敖包、野鸭湖或象群山。</li>
+              <li>午餐后返程，尽量避免下午太晚才出景区。</li>
+            </ol>
+          </article>
+        </div>
+        <p class="note" style="margin-top: 14px;">
+          优化原则：两天行程不要把木兰围场、御道口、乌兰布统都当成深度游目的地。前两者适合路过看景，乌兰布统才是主要停留区；烟子窑和其他新增点按顺路短停处理。
+        </p>
+      </section>
+
+      <section class="panel">
+        <h2>使用说明和路况提醒</h2>
+        <p class="note">
+          页面中的公里数参考你截图里的分段，并按承德南站起点做了微调。山区和草原道路会受降雨、施工、限速、景区交通管控影响，出发当天请以高德、百度或车机导航实时路线为准。草原早晚温差明显，建议带外套、防晒、饮用水，并在围场或御道口前完成加油。
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const routeStops = [
+      {
+        name: "承德南站",
+        coord: [40.896, 117.963],
+        nextDistance: "约200公里",
+        nextTime: "约2小时45分",
+        note: "高铁到达和取车起点，建议提前确认取还车点。",
+        focus: false
+      },
+      {
+        name: "木兰围场",
+        coord: [41.943, 117.759],
+        nextDistance: "约29公里",
+        nextTime: "约35分钟",
+        note: "午餐、加油、补给点；两天行程建议短停。",
+        focus: false
+      },
+      {
+        name: "国家一号风景大道",
+        coord: [42.108, 117.154],
+        nextDistance: "约21公里",
+        nextTime: "约20分钟",
+        note: "坝上风景公路，沿途草原、林带、湿地过渡。",
+        focus: true
+      },
+      {
+        name: "御道口草原森林风景区",
+        coord: [42.242, 117.168],
+        nextDistance: "约48公里",
+        nextTime: "约1小时10分",
+        note: "草原、森林、湖泊和湿地组合，适合路过拍照。",
+        focus: true
+      },
+      {
+        name: "乌兰布统景区",
+        coord: [42.502, 117.282],
+        nextDistance: "约10公里",
+        nextTime: "约20分钟",
+        note: "主要住宿和游览区域，建议把停留时间留在这里。",
+        focus: true
+      },
+      {
+        name: "烟子窑/烟子窑湖",
+        coord: [42.463, 117.357],
+        nextDistance: "约10-12公里",
+        nextTime: "约25分钟",
+        note: "小众湖面、村落和草坡视角，适合短停拍照；坐标为规划参考。",
+        focus: true
+      },
+      {
+        name: "乌兰布统影视基地",
+        coord: [42.486, 117.304],
+        nextDistance: "约12公里",
+        nextTime: "约25分钟",
+        note: "草原坡地和木栈道视角，适合日出、日落。",
+        focus: true
+      },
+      {
+        name: "五彩山",
+        coord: [42.434, 117.235],
+        nextDistance: "约27公里",
+        nextTime: "约40分钟",
+        note: "登高看草原和林带，秋季色彩最丰富。",
+        focus: true
+      },
+      {
+        name: "公主湖",
+        coord: [42.553, 117.246],
+        note: "湖泊、白桦林、草甸，推荐清晨或傍晚。",
+        focus: true
+      }
+    ];
+
+    const optionalStops = [
+      {
+        name: "七星湖湿地",
+        coord: [42.372, 117.284],
+        note: "塞罕坝方向湿地和木栈道，适合上坝途中短停。"
+      },
+      {
+        name: "滦河源头/界河",
+        coord: [42.436, 117.286],
+        note: "御道口到乌兰布统之间的河谷、草甸和交界景观。"
+      },
+      {
+        name: "将军泡子",
+        coord: [42.511, 117.354],
+        note: "湖泊、草原和马群元素集中，适合日落。"
+      },
+      {
+        name: "百草敖包",
+        coord: [42.527, 117.303],
+        note: "登高看草原核心区，适合快速补一个俯瞰视角。"
+      },
+      {
+        name: "野鸭湖",
+        coord: [42.468, 117.366],
+        note: "靠近烟子窑方向，湖面和草甸视角更安静。"
+      },
+      {
+        name: "象群山",
+        coord: [42.475, 117.374],
+        note: "靠近烟子窑、野鸭湖一带，适合顺路补坡地地貌。"
+      }
+    ];
+
+    const isMobileViewport = window.matchMedia("(max-width: 620px)").matches;
+    const map = L.map("map", {
+      dragging: !isMobileViewport,
+      scrollWheelZoom: !isMobileViewport,
+      doubleClickZoom: !isMobileViewport,
+      touchZoom: !isMobileViewport,
+      boxZoom: !isMobileViewport,
+      keyboard: !isMobileViewport,
+      zoomControl: !isMobileViewport,
+      tap: !isMobileViewport
+    });
+
+    document.querySelectorAll(".scenery-action").forEach((link) => {
+      link.addEventListener("click", (event) => {
+        const keyword = link.dataset.keyword;
+
+        if (keyword && navigator.clipboard) {
+          navigator.clipboard.writeText(keyword).catch(() => {});
+        }
+      });
+    });
+
+    document.querySelectorAll(".copy-keyword").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const keyword = button.dataset.keyword;
+
+        if (!keyword) {
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(keyword);
+          const originalText = button.textContent;
+          button.textContent = "已复制";
+          setTimeout(() => {
+            button.textContent = originalText;
+          }, 1200);
+        } catch {
+          window.prompt("复制下面的搜索词到小红书", keyword);
+        }
+      });
+    });
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18,
+      attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const routeLine = L.polyline(routeStops.map((stop) => stop.coord), {
+      color: "#1f7a8c",
+      weight: 5,
+      opacity: 0.86
+    }).addTo(map);
+
+    routeStops.forEach((stop, index) => {
+      const markerIcon = L.divIcon({
+        className: "",
+        html: `<div class="route-marker">${index + 1}</div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+
+      L.marker(stop.coord, {
+        icon: markerIcon,
+        zIndexOffset: 800
+      })
+        .addTo(map)
+        .bindPopup(`<strong>${index + 1}. ${stop.name}</strong><br>${stop.note}`);
+
+      const labelHtml = `
+        <div class="route-label">
+          <strong>${index + 1}. ${stop.name}</strong>
+          ${stop.nextDistance ? `<span>下一站 ${stop.nextDistance} / ${stop.nextTime}</span>` : `<span>终点</span>`}
+        </div>
+      `;
+
+      L.marker(stop.coord, {
+        icon: L.divIcon({
+          className: "",
+          html: labelHtml,
+          iconSize: [170, 44],
+          iconAnchor: [-18, 18]
+        }),
+        interactive: false,
+        zIndexOffset: 700
+      }).addTo(map);
+    });
+
+    routeStops.slice(0, -1).forEach((stop, index) => {
+      const nextStop = routeStops[index + 1];
+      const midpoint = [
+        (stop.coord[0] + nextStop.coord[0]) / 2,
+        (stop.coord[1] + nextStop.coord[1]) / 2
+      ];
+
+      L.marker(midpoint, {
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="segment-label">${stop.nextDistance} / ${stop.nextTime}</div>`,
+          iconSize: [112, 26],
+          iconAnchor: [56, 13]
+        }),
+        interactive: false,
+        zIndexOffset: 650
+      }).addTo(map);
+    });
+
+    optionalStops.forEach((stop) => {
+      L.marker(stop.coord, {
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="optional-label">${stop.name}</div>`,
+          iconSize: [118, 26],
+          iconAnchor: [12, 13]
+        }),
+        zIndexOffset: 600
+      })
+        .addTo(map)
+        .bindPopup(`<strong>可选：${stop.name}</strong><br>${stop.note}`);
+    });
+
+    const routeBounds = routeLine.getBounds();
+    const resetMapView = () => {
+      map.fitBounds(routeBounds, {
+        paddingTopLeft: isMobileViewport ? [20, 42] : [46, 72],
+        paddingBottomRight: isMobileViewport ? [28, 28] : [70, 52],
+        animate: false
+      });
+    };
+
+    resetMapView();
+
+    if (isMobileViewport) {
+      map.setMaxBounds(routeBounds.pad(0.28));
+      map.on("moveend zoomend", () => {
+        if (!routeBounds.pad(0.32).contains(map.getCenter())) {
+          resetMapView();
+        }
+      });
+    }
+
+    setTimeout(() => {
+      map.invalidateSize();
+      resetMapView();
+    }, 200);
+  </script>
+</body>
+</html>

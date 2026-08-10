@@ -1,0 +1,6 @@
+Dockerfile
+build-amd64.sh
+*.tar
+*.tar.gz
+local/
+.DS_Store
