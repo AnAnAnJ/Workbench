@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>哆啦A梦百宝箱</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #eef3f9;
+        --panel: #ffffff;
+        --panel-soft: #f7fafd;
+        --text: #07111f;
+        --muted: #6f7b8d;
+        --line: #e1e8f1;
+        --line-strong: #cbd7e5;
+        --primary: #10b981;
+        --primary-soft: #ddfbea;
+        --danger: #b42318;
+        --amber: #9a6700;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+        --radius: 22px;
+        --shadow: 0 18px 45px rgba(21, 35, 57, 0.08);
+        font-family:
+          Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      button,
+      input,
+      a {
+        font: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .app {
+        width: 90%;
+        max-width: none;
+        margin: 0 auto;
+        padding: 52px 0 64px;
+      }
+
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 22px;
+      }
+
+      .title-block {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+      }
+
+      .mark {
+        display: inline-grid;
+        width: 58px;
+        height: 58px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 15px;
+        background: #020617;
+        box-shadow: 0 16px 28px rgba(2, 6, 23, 0.16);
+        color: #7dd3fc;
+        font-size: 23px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.08;
+        letter-spacing: 0;
+      }
+
+      .filter-row {
+        display: grid;
+        grid-template-columns: minmax(240px, 1fr);
+        gap: 14px;
+        align-items: center;
+        margin-bottom: 18px;
+      }
+
+      .search-wrap {
+        display: grid;
+        gap: 10px;
+      }
+
+      .search {
+        position: relative;
+        display: grid;
+        align-items: center;
+      }
+
+      .search svg {
+        position: absolute;
+        left: 14px;
+        width: 18px;
+        height: 18px;
+        color: var(--muted);
+        pointer-events: none;
+      }
+
+      .search input {
+        width: 100%;
+        height: 48px;
+        border: 1px solid var(--line-strong);
+        border-radius: 13px;
+        background: var(--panel);
+        color: var(--text);
+        outline: none;
+        padding: 0 44px;
+      }
+
+      .search input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+      }
+
+      .clear-btn {
+        position: absolute;
+        right: 8px;
+        display: none;
+        width: 32px;
+        height: 32px;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      .clear-btn:hover {
+        background: var(--panel-soft);
+        color: var(--text);
+      }
+
+      .clear-btn.visible {
+        display: grid;
+        place-items: center;
+      }
+
+      .category-tabs {
+        grid-column: 1 / -1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .tab {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        min-height: 36px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--muted);
+        cursor: pointer;
+        padding: 5px 8px 5px 6px;
+      }
+
+      .tab:hover {
+        border-color: var(--line-strong);
+        background: var(--panel);
+        color: var(--text);
+      }
+
+      .tab.active {
+        border-color: #a7f3d0;
+        background: #ecfdf5;
+        color: #047857;
+      }
+
+      .tab-icon {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        border-radius: 999px;
+        background: #ffffff;
+        color: var(--primary);
+      }
+
+      .tab strong {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: inherit;
+        font-size: 13px;
+      }
+
+      .count {
+        display: inline-grid;
+        min-width: 23px;
+        height: 22px;
+        place-items: center;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.7);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .content {
+        display: grid;
+        gap: 22px;
+      }
+
+      .group {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+        padding: 24px 24px 26px;
+      }
+
+      .group.hidden {
+        display: none;
+      }
+
+      .group-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .group-title {
+        display: flex;
+        min-width: 0;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .group-dot {
+        display: none;
+      }
+
+      .group h2 {
+        overflow: visible;
+        margin: 0;
+        white-space: normal;
+        font-size: 22px;
+        font-weight: 900;
+        letter-spacing: 0;
+      }
+
+      .group-desc {
+        min-width: 0;
+        overflow: visible;
+        color: var(--muted);
+        font-size: 14px;
+        white-space: normal;
+      }
+
+      .link-main .group-desc {
+        display: block;
+        max-width: 100%;
+        font-size: 12px;
+      }
+
+      .group-meta {
+        position: absolute;
+        top: 30px;
+        right: 32px;
+        color: var(--muted);
+        font-size: 14px;
+        white-space: nowrap;
+      }
+
+      .link-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 260px);
+        gap: 26px 34px;
+        justify-content: start;
+      }
+
+      .secondary-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+
+      .secondary-section {
+        --section-color: #10b981;
+        --section-soft: rgba(16, 185, 129, 0.08);
+        --section-line: rgba(16, 185, 129, 0.2);
+        display: grid;
+        min-width: 0;
+        gap: 14px;
+      }
+
+      .secondary-section:nth-child(10n + 2) {
+        --section-color: #2563eb;
+        --section-soft: rgba(37, 99, 235, 0.08);
+        --section-line: rgba(37, 99, 235, 0.2);
+      }
+
+      .secondary-section:nth-child(10n + 3) {
+        --section-color: #f97316;
+        --section-soft: rgba(249, 115, 22, 0.1);
+        --section-line: rgba(249, 115, 22, 0.22);
+      }
+
+      .secondary-section:nth-child(10n + 4) {
+        --section-color: #8b5cf6;
+        --section-soft: rgba(139, 92, 246, 0.09);
+        --section-line: rgba(139, 92, 246, 0.22);
+      }
+
+      .secondary-section:nth-child(10n + 5) {
+        --section-color: #ec4899;
+        --section-soft: rgba(236, 72, 153, 0.09);
+        --section-line: rgba(236, 72, 153, 0.22);
+      }
+
+      .secondary-section:nth-child(10n + 6) {
+        --section-color: #0f766e;
+        --section-soft: rgba(15, 118, 110, 0.09);
+        --section-line: rgba(15, 118, 110, 0.2);
+      }
+
+      .secondary-section:nth-child(10n + 7) {
+        --section-color: #0891b2;
+        --section-soft: rgba(8, 145, 178, 0.09);
+        --section-line: rgba(8, 145, 178, 0.2);
+      }
+
+      .secondary-section:nth-child(10n + 8) {
+        --section-color: #7c3aed;
+        --section-soft: rgba(124, 58, 237, 0.09);
+        --section-line: rgba(124, 58, 237, 0.22);
+      }
+
+      .secondary-section:nth-child(10n + 9) {
+        --section-color: #ca8a04;
+        --section-soft: rgba(202, 138, 4, 0.1);
+        --section-line: rgba(202, 138, 4, 0.22);
+      }
+
+      .secondary-section:nth-child(10n + 10) {
+        --section-color: #475569;
+        --section-soft: rgba(71, 85, 105, 0.09);
+        --section-line: rgba(71, 85, 105, 0.18);
+      }
+
+      .secondary-head {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        border: 1px solid var(--section-line);
+        border-radius: 10px;
+        background: var(--section-soft);
+        padding: 8px 10px;
+      }
+
+      .secondary-mark {
+        width: 9px;
+        height: 9px;
+        flex: 0 0 auto;
+        border-radius: 999px;
+        background: var(--section-color);
+      }
+
+      .secondary-title {
+        overflow: hidden;
+        color: var(--section-color);
+        font-size: 14px;
+        font-weight: 900;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .secondary-count {
+        display: inline-grid;
+        min-width: 22px;
+        height: 20px;
+        margin-left: auto;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--section-color);
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .secondary-section .link-grid {
+        grid-template-columns: repeat(auto-fill, 248px);
+        gap: 18px;
+        justify-content: start;
+      }
+
+      .secondary-section .link-card {
+        width: 248px;
+      }
+
+      .link-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 16px;
+        min-height: 56px;
+        width: 260px;
+        align-items: center;
+        border-radius: 14px;
+        background: transparent;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .link-card.hidden {
+        display: none;
+      }
+
+      .link-card:hover .link-name {
+        color: var(--blue);
+      }
+
+      .shortcut-badge {
+        --badge-start: #14b8a6;
+        --badge-end: #2563eb;
+        --badge-shadow: rgba(37, 99, 235, 0.18);
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border: 0;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--badge-start), var(--badge-end));
+        box-shadow: 0 14px 24px var(--badge-shadow);
+        color: #ffffff;
+        overflow: hidden;
+        padding: 4px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 900;
+        line-height: 1.08;
+        word-break: break-word;
+      }
+
+      .shortcut-badge.badge-1 {
+        --badge-start: #14b8a6;
+        --badge-end: #2563eb;
+        --badge-shadow: rgba(37, 99, 235, 0.18);
+      }
+
+      .shortcut-badge.badge-2 {
+        --badge-start: #6366f1;
+        --badge-end: #8b5cf6;
+        --badge-shadow: rgba(99, 102, 241, 0.2);
+      }
+
+      .shortcut-badge.badge-3 {
+        --badge-start: #10b981;
+        --badge-end: #14b8a6;
+        --badge-shadow: rgba(16, 185, 129, 0.18);
+      }
+
+      .shortcut-badge.badge-4 {
+        --badge-start: #f97316;
+        --badge-end: #f59e0b;
+        --badge-shadow: rgba(249, 115, 22, 0.2);
+      }
+
+      .shortcut-badge.badge-5 {
+        --badge-start: #ec4899;
+        --badge-end: #ef4444;
+        --badge-shadow: rgba(236, 72, 153, 0.2);
+      }
+
+      .shortcut-badge.badge-6 {
+        --badge-start: #06b6d4;
+        --badge-end: #0ea5e9;
+        --badge-shadow: rgba(14, 165, 233, 0.2);
+      }
+
+      .shortcut-badge.badge-7 {
+        --badge-start: #8b5cf6;
+        --badge-end: #d946ef;
+        --badge-shadow: rgba(139, 92, 246, 0.2);
+      }
+
+      .shortcut-badge.badge-8 {
+        --badge-start: #22c55e;
+        --badge-end: #84cc16;
+        --badge-shadow: rgba(34, 197, 94, 0.18);
+      }
+
+      .shortcut-badge.badge-9 {
+        --badge-start: #f43f5e;
+        --badge-end: #fb7185;
+        --badge-shadow: rgba(244, 63, 94, 0.2);
+      }
+
+      .shortcut-badge.badge-10 {
+        --badge-start: #0f766e;
+        --badge-end: #14b8a6;
+        --badge-shadow: rgba(20, 184, 166, 0.18);
+      }
+
+      .shortcut-badge.badge-11 {
+        --badge-start: #0284c7;
+        --badge-end: #4f46e5;
+        --badge-shadow: rgba(2, 132, 199, 0.2);
+      }
+
+      .shortcut-badge.badge-12 {
+        --badge-start: #d97706;
+        --badge-end: #f97316;
+        --badge-shadow: rgba(217, 119, 6, 0.2);
+      }
+
+      .shortcut-badge.badge-13 {
+        --badge-start: #db2777;
+        --badge-end: #c026d3;
+        --badge-shadow: rgba(219, 39, 119, 0.2);
+      }
+
+      .shortcut-badge.badge-14 {
+        --badge-start: #059669;
+        --badge-end: #0d9488;
+        --badge-shadow: rgba(5, 150, 105, 0.18);
+      }
+
+      .shortcut-badge.badge-15 {
+        --badge-start: #7c3aed;
+        --badge-end: #2563eb;
+        --badge-shadow: rgba(124, 58, 237, 0.2);
+      }
+
+      .shortcut-badge.badge-16 {
+        --badge-start: #ea580c;
+        --badge-end: #dc2626;
+        --badge-shadow: rgba(234, 88, 12, 0.2);
+      }
+
+      .link-main {
+        min-width: 0;
+        display: grid;
+        gap: 6px;
+      }
+
+      .link-title-row {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .link-name {
+        overflow: visible;
+        color: var(--text);
+        font-size: 15px;
+        font-weight: 900;
+        white-space: normal;
+        word-break: break-word;
+      }
+
+      .env {
+        display: inline-flex;
+        height: 21px;
+        align-items: center;
+        border-radius: 999px;
+        background: #f1f5f9;
+        padding: 0 7px;
+        color: #475569;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+      }
+
+      .env-prod {
+        background: #fee2e2;
+        color: var(--danger);
+      }
+
+      .env-test {
+        background: #e0f2fe;
+        color: #0369a1;
+      }
+
+      .env-stage {
+        background: #dcfce7;
+        color: #047857;
+      }
+
+      .env-doc {
+        background: #ede9fe;
+        color: var(--violet);
+      }
+
+      .env-tool {
+        background: #fef3c7;
+        color: var(--amber);
+      }
+
+      .clear-btn svg,
+      .tab svg {
+        width: 17px;
+        height: 17px;
+        stroke: currentColor;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .empty {
+        display: none;
+        min-height: 220px;
+        place-items: center;
+        border: 1px dashed var(--line-strong);
+        border-radius: var(--radius);
+        background: rgba(255, 255, 255, 0.62);
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .empty.visible {
+        display: grid;
+      }
+
+      @media (max-width: 760px) {
+        .app {
+          width: 92%;
+          padding-top: 24px;
+        }
+
+        .topbar {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+
+        .filter-row {
+          grid-template-columns: 1fr;
+        }
+
+        .link-grid {
+          grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        }
+
+        .secondary-list {
+          grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+
+        .link-card {
+          width: auto;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .app {
+          width: calc(100% - 20px);
+        }
+
+        .title-block {
+          align-items: start;
+        }
+
+        .mark {
+          width: 50px;
+          height: 50px;
+          font-size: 20px;
+        }
+
+        h1 {
+          font-size: 24px;
+        }
+
+        .link-grid {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+
+        .secondary-list {
+          grid-template-columns: 1fr;
+        }
+
+        .secondary-section .link-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .secondary-section .link-card {
+          width: auto;
+        }
+
+        .link-card {
+          grid-template-columns: 44px minmax(0, 1fr);
+          width: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <section class="title-block" aria-labelledby="page-title">
+          <span class="mark">QH</span>
+          <div class="brand-copy">
+            <h1 id="page-title">哆啦A梦百宝箱</h1>
+          </div>
+        </section>
+      </header>
+
+      <section class="filter-row" aria-label="哆啦A梦百宝箱筛选">
+        <section class="search-wrap" aria-label="地址搜索">
+          <div class="search">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input id="searchInput" type="search" placeholder="搜索名称、分类或地址" autocomplete="off" />
+            <button class="clear-btn" id="clearSearch" type="button" aria-label="清空搜索" title="清空搜索">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M18 6 6 18"></path>
+                <path d="m6 6 12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </section>
+        <nav class="category-tabs" id="categoryTabs" aria-label="一级分类"></nav>
+      </section>
+
+      <section class="content" id="content" aria-live="polite"></section>
+
+      <section class="empty" id="emptyState">
+        <p>没有匹配的地址</p>
+      </section>
+    </main>
+    <script>
+      const publicHost = "https://sj-app-down.jm.ijunj.com";
+
+      const links = [
+        {
+          primary: "vidate",
+          secondary: "admin后台",
+          name: "vidate-admin-prod",
+          url: "https://admin.vidatee.com/streamer/list",
+        },
+        {
+          primary: "vidate",
+          secondary: "admin后台",
+          name: "vidate-admin-test",
+          url: "https://test-admin.vidatee.com/login",
+        },
+        {
+          primary: "vidate",
+          secondary: "bug汇总",
+          name: "vidate-bug",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/XKrewxKMcilgBbkfVgEcRXW0njb?fromScene=spaceOverview&table=tblSia8JIADaETeJ&view=vewUHHFITx",
+        },
+        {
+          primary: "vidate",
+          secondary: "埋点",
+          name: "vidate-数数",
+          url: "https://ta.kxmeet.com/",
+        },
+        {
+          primary: "vidate",
+          secondary: "埋点",
+          name: "vidate-埋点-主播端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/NLcAwmSl9ijRImkCVTDcFknbngc",
+        },
+        {
+          primary: "vidate",
+          secondary: "埋点",
+          name: "vidate-埋点-用户端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/ItRiwnmjYi0urrk1vq8cObxOnff?sheet=2dmKco",
+        },
+        {
+          primary: "vidate",
+          secondary: "需求",
+          name: "vidate-用户需求",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/HJlcwOfTkiYheeknP2xcA1Alnme?fromScene=spaceOverview",
+        },
+        {
+          primary: "vidate",
+          secondary: "需求",
+          name: "vidate-主播需求",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/DQyfwNLHHiiNzvkILFqcL2W0ngd?fromScene=spaceOverview",
+        },
+        {
+          primary: "vidate",
+          secondary: "多语言",
+          name: "vidate-多语言-主播端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/LueMwzrBFiqW3UkEG4zcZnuFnzg?sheet=RQzvyn",
+        },
+        {
+          primary: "vidate",
+          secondary: "多语言",
+          name: "vidate-多语言-用户端",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/LueMwzrBFiqW3UkEG4zcZnuFnzg?sheet=ca6f85",
+        },
+        {
+          primary: "vidate",
+          secondary: "测试用例",
+          name: "vidate-测试用例",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/RpUCwvSDgipsmIkoDXgcFajJn3f?fromScene=spaceOverview",
+        },
+        {
+          primary: "vidate",
+          secondary: "测试数据制造",
+          name: "vidate-测试数据制造",
+          url: `${publicHost}/#memberSubscription`,
+        },
+        {
+          primary: "vidate",
+          secondary: "日志",
+          name: "vidate-elk日志",
+          url: "http://elk.internal.kxmeet.com/login?next=%2Fapp%2Fdiscover#/view/7eccd5c0-20ec-11f1-8a35-05f7b7ff264e?_g=h@7b1ac94&_a=h@e30dc44",
+        },
+        {
+          primary: "vidate",
+          secondary: "抓包",
+          name: "vidate-test",
+          url: "http://12.0.11.253:30968/#/flows",
+        },
+        {
+          primary: "vidate",
+          secondary: "抓包",
+          name: "vidate-staging",
+          url: "http://12.0.11.253:32355/#/flows",
+        },
+        {
+          primary: "vidate",
+          secondary: "UI地址",
+          name: "vidate-figma",
+          url: "https://www.figma.com/design/1I4qJT8cuUZ6iMTDseubNg/%E8%A7%86%E9%A2%91%E7%A4%BE%E4%BA%A4?node-id=291-1980&p=f&t=dhBQo1uAZAJAGYj4-0",
+        },
+        {
+          primary: "joymeet",
+          secondary: "admin后台",
+          name: "admin-prod",
+          url: "https://admin.joyhappier.com/apply/version",
+        },
+        {
+          primary: "joymeet",
+          secondary: "admin后台",
+          name: "admin-test",
+          url: "https://test-admin.joyhappier.com/login",
+        },
+        {
+          primary: "joymeet",
+          secondary: "抓包",
+          name: "joymeet-预发抓包",
+          url: "http://12.0.11.253:30593/#/flows/25d6ea39-d2ba-4ba6-978b-3e8bfc29a296/response",
+        },
+        {
+          primary: "sentry",
+          secondary: "监控",
+          name: "sentry-prod",
+          url: "https://sentry.kxmeet.com/organizations/sentry/insights/backend/?project=22&sortField=p95%28span.duration%29&sortKind=desc&statsPeriod=24h",
+        },
+        {
+          primary: "声网",
+          secondary: "通话查询",
+          name: "声网",
+          url: "https://analytics-lab.agora.io/analytics/call/search?fromTs=1783857839&projectId=zCRsKDopa&toTs=1784044799",
+        },
+        {
+          primary: "事件通知",
+          secondary: "事件通知",
+          name: "事件通知-test",
+          url: "http://test-eventhub.internal.kxmeet.com/events",
+        },
+        {
+          primary: "事件通知",
+          secondary: "事件通知",
+          name: "事件通知-staging",
+          url: "http://eventhub.internal.kxmeet.com/events",
+        },
+        {
+          primary: "蓝猫",
+          secondary: "知识库",
+          name: "蓝猫",
+          url: "https://ask.kxmeet.com/login",
+        },
+        {
+          primary: "行程",
+          secondary: "路线规划",
+          name: "承德南站-乌兰布统2天路线",
+          url: `${publicHost}/QH-wordbench/chengde-south-ulaanbutong-route.html`,
+        },
+      ];
+
+      const state = {
+        activePrimary: "all",
+        query: "",
+      };
+
+      const iconMap = {
+        all: `<svg aria-hidden="true" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="3" rx="1"></rect><rect width="7" height="7" x="14" y="14" rx="1"></rect><rect width="7" height="7" x="3" y="14" rx="1"></rect></svg>`,
+        vidate: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v12H4z"></path><path d="m10 9 5 3-5 3z"></path><path d="M8 20h8"></path><path d="M12 16v4"></path></svg>`,
+        joymeet: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8h10"></path><path d="M7 12h6"></path><path d="M21 12c0 4.4-4 8-9 8a10 10 0 0 1-4.9-1.2L3 20l1.3-3.6A7.6 7.6 0 0 1 3 12c0-4.4 4-8 9-8s9 3.6 9 8Z"></path></svg>`,
+        sentry: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3 3 21h18L12 3Z"></path><path d="M12 8 8 17"></path><path d="M12 8 16 17"></path><path d="M10 17h4"></path></svg>`,
+        声网: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"></path></svg>`,
+        事件通知: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>`,
+        蓝猫: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v3a7 7 0 0 0 14 0v-3a7 7 0 0 0-7-7Z"></path><path d="M9 3 7 6"></path><path d="m15 3 2 3"></path><path d="M9 12h.01"></path><path d="M15 12h.01"></path><path d="M10 16h4"></path></svg>`,
+        行程: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h10"></path><path d="M4 18h8"></path><path d="m17 15 3 3-3 3"></path></svg>`,
+      };
+
+      const tabLabels = {
+        all: "全部",
+        vidate: "Vidate",
+        joymeet: "Joymeet",
+        sentry: "Sentry",
+        声网: "声网",
+        事件通知: "事件通知",
+        蓝猫: "蓝猫",
+        行程: "行程",
+      };
+
+      const inlineToolPrimaryOrder = ["蓝猫", "声网", "事件通知", "sentry"];
+      const inlineToolPrimaries = new Set(inlineToolPrimaryOrder);
+
+      const categoryTabs = document.querySelector("#categoryTabs");
+      const content = document.querySelector("#content");
+      const searchInput = document.querySelector("#searchInput");
+      const clearSearch = document.querySelector("#clearSearch");
+      const emptyState = document.querySelector("#emptyState");
+
+      function getHost(url) {
+        try {
+          return new URL(url).host;
+        } catch {
+          return url;
+        }
+      }
+
+      function resolveUrl(url) {
+        return url.replace("{host}", window.location.hostname);
+      }
+
+      function getEnvironment(item) {
+        const itemUrl = resolveUrl(item.url);
+        const value = `${item.name} ${itemUrl}`.toLowerCase();
+
+        if (value.includes("prod")) return { label: "prod", className: "env-prod" };
+        if (value.includes("staging") || value.includes("预发")) return { label: "staging", className: "env-stage" };
+        if (value.includes("test")) return { label: "test", className: "env-test" };
+        if (value.includes("feishu") || value.includes("figma")) return { label: "doc", className: "env-doc" };
+        return { label: "tool", className: "env-tool" };
+      }
+
+      function formatLeadingBrand(value) {
+        return value.replace(/^(vidate|joymeet|sentry)/i, (match) => match.charAt(0).toUpperCase() + match.slice(1));
+      }
+
+      function getDisplayName(item) {
+        if (item.primary === "sentry") return "Sentry";
+        return item.name.replace(/^(vidate|joymeet|sentry)-/i, "");
+      }
+
+      function getBadgeText(name) {
+        const suffix = name.includes("-") ? name.slice(name.indexOf("-") + 1) : name;
+        const lastPart = (suffix || name).split("-").pop().replace(/端$/, "");
+
+        if (/^[a-z0-9]{1,5}$/i.test(lastPart)) return lastPart;
+        if (lastPart.length <= 3) return lastPart;
+        return lastPart.slice(0, 2);
+      }
+
+      function normalize(value) {
+        return value.trim().toLowerCase();
+      }
+
+      function matches(item) {
+        const query = normalize(state.query);
+        const inPrimary = state.activePrimary === "all" || item.primary === state.activePrimary;
+
+        if (!inPrimary) return false;
+        if (!query) return true;
+
+        return [item.primary, item.secondary, item.name, getHost(resolveUrl(item.url)), resolveUrl(item.url)].some((value) =>
+          normalize(value).includes(query),
+        );
+      }
+
+      function groupBy(items, key) {
+        return items.reduce((groups, item) => {
+          const groupKey = item[key];
+          groups[groupKey] = groups[groupKey] || [];
+          groups[groupKey].push(item);
+          return groups;
+        }, {});
+      }
+
+      function renderTabs() {
+        const counts = links.reduce(
+          (result, item) => {
+            result.all += 1;
+            result[item.primary] = (result[item.primary] || 0) + 1;
+            return result;
+          },
+          { all: 0 },
+        );
+
+        const primaryKeys = ["all", ...["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "行程"].filter((key) => counts[key])];
+        categoryTabs.innerHTML = primaryKeys
+          .map(
+            (key) => `
+              <button class="tab ${state.activePrimary === key ? "active" : ""}" type="button" data-primary="${key}">
+                <span class="tab-icon">${iconMap[key] || iconMap.all}</span>
+                <strong>${tabLabels[key] || key}</strong>
+                <span class="count">${counts[key]}</span>
+              </button>
+            `,
+          )
+          .join("");
+      }
+
+      function renderLink(item) {
+        const env = getEnvironment(item);
+        const itemUrl = resolveUrl(item.url);
+        const host = getHost(itemUrl);
+        const displayName = getDisplayName(item);
+        const badgeText = getBadgeText(item.name);
+        const badgeIndex = (links.indexOf(item) % 16) + 1;
+
+        return `
+          <a class="link-card" href="${itemUrl}" target="_blank" rel="noopener noreferrer" data-search="${[item.primary, item.secondary, item.name, host, itemUrl].join(" ")}" aria-label="打开 ${item.name}">
+            <span class="shortcut-badge badge-${badgeIndex}" title="${displayName}">${badgeText}</span>
+            <div class="link-main">
+              <div class="link-title-row">
+                <span class="link-name" title="${displayName}">${displayName}</span>
+                <span class="env ${env.className}">${env.label}</span>
+              </div>
+              <span class="group-desc" title="${formatLeadingBrand(item.secondary)}">${formatLeadingBrand(item.secondary)}</span>
+            </div>
+          </a>
+        `;
+      }
+
+      function renderSecondarySection(secondary, items) {
+        return `
+          <section class="secondary-section">
+            <header class="secondary-head">
+              <span class="secondary-mark"></span>
+              <span class="secondary-title" title="${formatLeadingBrand(secondary)}">${formatLeadingBrand(secondary)}</span>
+              <span class="secondary-count">${items.length}</span>
+            </header>
+            <div class="link-grid">
+              ${items.map(renderLink).join("")}
+            </div>
+          </section>
+        `;
+      }
+
+      function renderGroup(primary, items, body) {
+        const title = `${tabLabels[primary] || formatLeadingBrand(primary)} 模块`;
+
+        return `
+          <section class="group" data-primary="${primary}">
+            <header class="group-head">
+              <div class="group-title">
+                <span class="group-dot"></span>
+                <h2>${title}</h2>
+              </div>
+              <span class="group-meta">${items.length}</span>
+            </header>
+            ${body}
+          </section>
+        `;
+      }
+
+      function renderSecondaryList(items) {
+        const secondaryGroups = groupBy(items, "secondary");
+        const secondaryOrder = [...new Set(items.map((item) => item.secondary))];
+
+        return `
+          <div class="secondary-list">
+            ${secondaryOrder.map((secondary) => renderSecondarySection(secondary, secondaryGroups[secondary])).join("")}
+          </div>
+        `;
+      }
+
+      function renderSecondaryGroup(primary, items) {
+        return renderGroup(
+          primary,
+          items,
+          renderSecondaryList(items),
+        );
+      }
+
+      function renderInlineToolsGroup(items) {
+        return renderGroup(
+          "三方工具",
+          items,
+          renderSecondaryList(items),
+        );
+      }
+
+      function renderContent() {
+        const visibleLinks = links.filter(matches);
+        const primaryGroups = groupBy(visibleLinks, "primary");
+        const primaryOrder = ["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "行程"].filter((key) => primaryGroups[key]);
+        const inlineToolItems = inlineToolPrimaryOrder.flatMap((primary) => primaryGroups[primary] || []);
+
+        content.innerHTML = primaryOrder
+          .filter((primary) => state.activePrimary !== "all" || !inlineToolPrimaries.has(primary))
+          .map((primary) => renderSecondaryGroup(primary, primaryGroups[primary]))
+          .concat(state.activePrimary === "all" && inlineToolItems.length ? renderInlineToolsGroup(inlineToolItems) : [])
+          .join("");
+
+        emptyState.classList.toggle("visible", visibleLinks.length === 0);
+      }
+
+      function render() {
+        clearSearch.classList.toggle("visible", Boolean(state.query));
+        renderTabs();
+        renderContent();
+      }
+
+      categoryTabs.addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-primary]");
+        if (!tab) return;
+        state.activePrimary = tab.dataset.primary;
+        render();
+      });
+
+      searchInput.addEventListener("input", (event) => {
+        state.query = event.target.value;
+        render();
+      });
+
+      clearSearch.addEventListener("click", () => {
+        state.query = "";
+        searchInput.value = "";
+        searchInput.focus();
+        render();
+      });
+
+      render();
+    </script>
+  </body>
+</html>

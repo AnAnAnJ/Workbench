@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>工作台</title>
+    <title>哆啦A梦百宝箱</title>
     <style>
       :root {
         color-scheme: light;
@@ -729,12 +729,12 @@
         <section class="title-block" aria-labelledby="page-title">
           <span class="mark">QH</span>
           <div class="brand-copy">
-            <h1 id="page-title">工作台</h1>
+            <h1 id="page-title">哆啦A梦百宝箱</h1>
           </div>
         </section>
       </header>
 
-      <section class="filter-row" aria-label="工作台筛选">
+      <section class="filter-row" aria-label="哆啦A梦百宝箱筛选">
         <section class="search-wrap" aria-label="地址搜索">
           <div class="search">
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -760,6 +760,8 @@
       </section>
     </main>
     <script>
+      const publicHost = "https://sj-app-down.jm.ijunj.com";
+
       const links = [
         {
           primary: "vidate",
@@ -831,7 +833,7 @@
           primary: "vidate",
           secondary: "测试数据制造",
           name: "vidate-测试数据制造",
-          url: "http://sj-app-down.jm.ijunj.com/#memberSubscription",
+          url: `${publicHost}/#memberSubscription`,
         },
         {
           primary: "vidate",
@@ -909,7 +911,7 @@
           primary: "行程",
           secondary: "路线规划",
           name: "承德南站-乌兰布统2天路线",
-          url: "https://sj-app-down.jm.ijunj.com/chengde-south-ulaanbutong-route.html",
+          url: `${publicHost}/QH-wordbench/chengde-south-ulaanbutong-route.html`,
         },
       ];
 
@@ -1123,7 +1125,7 @@
       function renderContent() {
         const visibleLinks = links.filter(matches);
         const primaryGroups = groupBy(visibleLinks, "primary");
-        const primaryOrder = ["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫"].filter((key) => primaryGroups[key]);
+        const primaryOrder = ["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "行程"].filter((key) => primaryGroups[key]);
         const inlineToolItems = inlineToolPrimaryOrder.flatMap((primary) => primaryGroups[primary] || []);
 
         content.innerHTML = primaryOrder

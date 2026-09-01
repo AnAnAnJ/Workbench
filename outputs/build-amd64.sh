@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
 set -eu
 
-IMAGE_NAME="${IMAGE_NAME:-qh-wordbench}"
+IMAGE_NAME="${IMAGE_NAME:-third-party-payment-report}"
 IMAGE_TAG="${IMAGE_TAG:-amd64}"
-OUTPUT_TAR="${OUTPUT_TAR:-qh-wordbench-amd64.tar}"
+OUTPUT_TAR="${OUTPUT_TAR:-third-party-payment-report-amd64.tar}"
 SCRIPT_DIR="$(CDPATH= cd "$(dirname "$0")" && pwd)"
 
 docker buildx build \
