@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>哆啦A梦百宝箱</title>
+    <link rel="shortcut icon" href="favicon.ico?v=doraemon2" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=doraemon2" />
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=doraemon2" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=doraemon2" />
     <style>
       :root {
         color-scheme: light;
@@ -82,12 +86,14 @@
         flex: 0 0 auto;
         place-items: center;
         border-radius: 15px;
-        background: #020617;
-        box-shadow: 0 16px 28px rgba(2, 6, 23, 0.16);
-        color: #7dd3fc;
-        font-size: 23px;
-        font-weight: 900;
-        letter-spacing: 0;
+        background: #ffffff;
+        box-shadow: 0 16px 28px rgba(2, 132, 199, 0.18);
+        overflow: hidden;
+      }
+
+      .mark svg {
+        width: 52px;
+        height: 52px;
       }
 
       h1 {
@@ -254,6 +260,48 @@
         margin-bottom: 24px;
       }
 
+      .group-head-left {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .group-collapse {
+        display: inline-grid;
+        width: 34px;
+        height: 34px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #ffffff;
+        color: var(--muted);
+        cursor: pointer;
+        padding: 0;
+      }
+
+      .group-collapse:hover {
+        border-color: var(--line-strong);
+        background: var(--panel-soft);
+        color: var(--text);
+      }
+
+      .group-collapse svg {
+        width: 16px;
+        height: 16px;
+        stroke: currentColor;
+        stroke-width: 2.25;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform 0.18s ease;
+      }
+
+      .group.is-collapsed .group-collapse svg {
+        transform: rotate(-90deg);
+      }
+
       .group-title {
         display: flex;
         min-width: 0;
@@ -279,14 +327,14 @@
         min-width: 0;
         overflow: visible;
         color: var(--muted);
-        font-size: 14px;
+        font-size: 13px;
         white-space: normal;
       }
 
       .link-main .group-desc {
         display: block;
         max-width: 100%;
-        font-size: 12px;
+        font-size: 11px;
       }
 
       .group-meta {
@@ -298,17 +346,34 @@
         white-space: nowrap;
       }
 
+      .group-body {
+        display: grid;
+        gap: 18px;
+      }
+
+      .group.is-collapsed {
+        padding-bottom: 18px;
+      }
+
+      .group.is-collapsed .group-head {
+        margin-bottom: 0;
+      }
+
+      .group.is-collapsed .group-body {
+        display: none;
+      }
+
       .link-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, 260px);
-        gap: 26px 34px;
+        grid-template-columns: repeat(auto-fill, 236px);
+        gap: 20px 26px;
         justify-content: start;
       }
 
       .secondary-list {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-        gap: 24px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
         align-items: start;
       }
 
@@ -397,7 +462,7 @@
       .secondary-title {
         overflow: hidden;
         color: var(--section-color);
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 900;
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -417,22 +482,22 @@
       }
 
       .secondary-section .link-grid {
-        grid-template-columns: repeat(auto-fill, 248px);
-        gap: 18px;
+        grid-template-columns: repeat(auto-fill, 236px);
+        gap: 14px 18px;
         justify-content: start;
       }
 
       .secondary-section .link-card {
-        width: 248px;
+        width: 236px;
       }
 
       .link-card {
         position: relative;
         display: grid;
-        grid-template-columns: 44px minmax(0, 1fr);
-        gap: 16px;
-        min-height: 56px;
-        width: 260px;
+        grid-template-columns: 38px minmax(0, 1fr);
+        gap: 12px;
+        min-height: 50px;
+        width: 236px;
         align-items: center;
         border-radius: 14px;
         background: transparent;
@@ -453,20 +518,20 @@
         --badge-end: #2563eb;
         --badge-shadow: rgba(37, 99, 235, 0.18);
         display: grid;
-        width: 44px;
-        height: 44px;
+        width: 38px;
+        height: 38px;
         place-items: center;
         border: 0;
-        border-radius: 10px;
+        border-radius: 9px;
         background: linear-gradient(135deg, var(--badge-start), var(--badge-end));
         box-shadow: 0 14px 24px var(--badge-shadow);
         color: #ffffff;
         overflow: hidden;
-        padding: 4px;
+        padding: 3px;
         text-align: center;
-        font-size: 12px;
-        font-weight: 900;
-        line-height: 1.08;
+        font-size: 10px;
+        font-weight: 800;
+        line-height: 1.02;
         word-break: break-word;
       }
 
@@ -569,20 +634,20 @@
       .link-main {
         min-width: 0;
         display: grid;
-        gap: 6px;
+        gap: 4px;
       }
 
       .link-title-row {
         display: flex;
         min-width: 0;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
       }
 
       .link-name {
         overflow: visible;
         color: var(--text);
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 900;
         white-space: normal;
         word-break: break-word;
@@ -717,8 +782,14 @@
         }
 
         .link-card {
-          grid-template-columns: 44px minmax(0, 1fr);
+          grid-template-columns: 38px minmax(0, 1fr);
           width: auto;
+        }
+
+        .shortcut-badge {
+          width: 38px;
+          height: 38px;
+          font-size: 10px;
         }
       }
     </style>
@@ -727,7 +798,23 @@
     <main class="app">
       <header class="topbar">
         <section class="title-block" aria-labelledby="page-title">
-          <span class="mark">QH</span>
+          <span class="mark" role="img" aria-label="哆啦A梦图标">
+            <svg aria-hidden="true" viewBox="0 0 64 64">
+              <circle cx="32" cy="31" r="27" fill="#1297d4"></circle>
+              <circle cx="32" cy="35" r="21" fill="#ffffff"></circle>
+              <circle cx="24.5" cy="22.5" r="5.5" fill="#ffffff"></circle>
+              <circle cx="39.5" cy="22.5" r="5.5" fill="#ffffff"></circle>
+              <circle cx="26" cy="23" r="1.9" fill="#07111f"></circle>
+              <circle cx="38" cy="23" r="1.9" fill="#07111f"></circle>
+              <circle cx="32" cy="29" r="4.2" fill="#ef4444"></circle>
+              <path d="M32 33v9" stroke="#07111f" stroke-width="2.2" stroke-linecap="round"></path>
+              <path d="M22 37h-8M24 42l-8 3M42 37h8M40 42l8 3" stroke="#07111f" stroke-width="1.8" stroke-linecap="round"></path>
+              <path d="M17 48c3.8 5.2 8.9 8 15 8s11.2-2.8 15-8" fill="none" stroke="#07111f" stroke-width="2.2" stroke-linecap="round"></path>
+              <path d="M16 49h32" stroke="#ef4444" stroke-width="5" stroke-linecap="round"></path>
+              <circle cx="32" cy="52" r="4.3" fill="#facc15" stroke="#b45309" stroke-width="1.4"></circle>
+              <path d="M29.5 52h5" stroke="#b45309" stroke-width="1.2" stroke-linecap="round"></path>
+            </svg>
+          </span>
           <div class="brand-copy">
             <h1 id="page-title">哆啦A梦百宝箱</h1>
           </div>
@@ -908,16 +995,35 @@
           url: "https://ask.kxmeet.com/login",
         },
         {
-          primary: "行程",
-          secondary: "路线规划",
-          name: "承德南站-乌兰布统2天路线",
-          url: `${publicHost}/chengde-south-ulaanbutong-route.html`,
+          primary: "Sway",
+          secondary: "admin后台",
+          name: "Sway-testadmin",
+          url: "https://test-antd.swaychat.ai/",
+        },
+        {
+          primary: "Sway",
+          secondary: "需求",
+          name: "Sway-需求",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/PV91wIkpDicLLdkWPGncuY6Knmf",
+        },
+        {
+          primary: "Sway",
+          secondary: "测试用例",
+          name: "Sway-测试用例",
+          url: "https://ycn0bb5aj0a5.feishu.cn/wiki/KPrUwRYbEiJwIHkmz03cBKiqnwg",
+        },
+        {
+          primary: "Sway",
+          secondary: "UI地址",
+          name: "Sway-设计图",
+          url: "https://www.figma.com/design/wvpAZlrtpViXXIj2jY0iYT/%E8%AE%BE%E8%AE%A1%E6%96%87%E4%BB%B6?node-id=0-1&p=f&t=v3xI4ch9bpOG5hGu-0",
         },
       ];
 
       const state = {
         activePrimary: "all",
         query: "",
+        collapsedGroups: new Set(),
       };
 
       const iconMap = {
@@ -928,7 +1034,7 @@
         声网: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"></path></svg>`,
         事件通知: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"></path><path d="M13.7 21a2 2 0 0 1-3.4 0"></path></svg>`,
         蓝猫: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a7 7 0 0 0-7 7v3a7 7 0 0 0 14 0v-3a7 7 0 0 0-7-7Z"></path><path d="M9 3 7 6"></path><path d="m15 3 2 3"></path><path d="M9 12h.01"></path><path d="M15 12h.01"></path><path d="M10 16h4"></path></svg>`,
-        行程: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16"></path><path d="M4 12h10"></path><path d="M4 18h8"></path><path d="m17 15 3 3-3 3"></path></svg>`,
+        Sway: `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8h10"></path><path d="M7 12h7"></path><path d="M5 18v-3.5A6.5 6.5 0 0 1 11.5 8h1A6.5 6.5 0 0 1 19 14.5V18"></path><path d="M8 18l-2 3v-3"></path></svg>`,
       };
 
       const tabLabels = {
@@ -939,7 +1045,7 @@
         声网: "声网",
         事件通知: "事件通知",
         蓝猫: "蓝猫",
-        行程: "行程",
+        Sway: "Sway",
       };
 
       const inlineToolPrimaryOrder = ["蓝猫", "声网", "事件通知", "sentry"];
@@ -1027,7 +1133,7 @@
           { all: 0 },
         );
 
-        const primaryKeys = ["all", ...["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "行程"].filter((key) => counts[key])];
+        const primaryKeys = ["all", ...["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "Sway"].filter((key) => counts[key])];
         categoryTabs.innerHTML = primaryKeys
           .map(
             (key) => `
@@ -1080,17 +1186,27 @@
 
       function renderGroup(primary, items, body) {
         const title = `${tabLabels[primary] || formatLeadingBrand(primary)} 模块`;
+        const collapsed = state.collapsedGroups.has(primary);
 
         return `
-          <section class="group" data-primary="${primary}">
+          <section class="group ${collapsed ? "is-collapsed" : ""}" data-primary="${primary}">
             <header class="group-head">
-              <div class="group-title">
-                <span class="group-dot"></span>
-                <h2>${title}</h2>
+              <div class="group-head-left">
+                <button class="group-collapse" type="button" data-collapse-key="${primary}" aria-expanded="${collapsed ? "false" : "true"}" aria-label="${collapsed ? "展开" : "收起"} ${title}">
+                  <svg aria-hidden="true" viewBox="0 0 24 24">
+                    <path d="m6 9 6 6 6-6"></path>
+                  </svg>
+                </button>
+                <div class="group-title">
+                  <span class="group-dot"></span>
+                  <h2>${title}</h2>
+                </div>
               </div>
               <span class="group-meta">${items.length}</span>
             </header>
-            ${body}
+            <div class="group-body">
+              ${body}
+            </div>
           </section>
         `;
       }
@@ -1125,7 +1241,7 @@
       function renderContent() {
         const visibleLinks = links.filter(matches);
         const primaryGroups = groupBy(visibleLinks, "primary");
-        const primaryOrder = ["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "行程"].filter((key) => primaryGroups[key]);
+        const primaryOrder = ["vidate", "joymeet", "sentry", "声网", "事件通知", "蓝猫", "Sway"].filter((key) => primaryGroups[key]);
         const inlineToolItems = inlineToolPrimaryOrder.flatMap((primary) => primaryGroups[primary] || []);
 
         content.innerHTML = primaryOrder
@@ -1142,6 +1258,19 @@
         renderTabs();
         renderContent();
       }
+
+      content.addEventListener("click", (event) => {
+        const toggle = event.target.closest("[data-collapse-key]");
+        if (!toggle) return;
+        const key = toggle.dataset.collapseKey;
+        if (!key) return;
+        if (state.collapsedGroups.has(key)) {
+          state.collapsedGroups.delete(key);
+        } else {
+          state.collapsedGroups.add(key);
+        }
+        renderContent();
+      });
 
       categoryTabs.addEventListener("click", (event) => {
         const tab = event.target.closest("[data-primary]");

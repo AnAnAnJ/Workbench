@@ -10,7 +10,6 @@
 QH-wordbench/
   public/
     index.html
-    chengde-south-ulaanbutong-route.html
   deploy/
     nginx.conf
   Dockerfile
